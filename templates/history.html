@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Execution History - Script Runner{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Execution History</h2>
+    
+    {% if executions %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Script</th>
+                {% if session.role == 'admin' %}<th>User</th>{% endif %}
+                <th>Node</th>
+                <th>Status</th>
+                <th>Started At</th>
+                <th>Completed At</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for execution in executions %}
+            <tr>
+                <td>{{ execution[1] }}</td>
+                {% if session.role == 'admin' %}<td>{{ execution[2] }}</td>{% endif %}
+                <td>{{ execution[3] }}</td>
+                <td>
+                    <span class="status-badge status-{{ execution[4] }}">{{ execution[4] }}</span>
+                </td>
+                <td>{{ execution[5] }}</td>
+                <td>{{ execution[6] or 'Running' }}</td>
+                <td>
+                    <a href="{{ url_for('execution_details', execution_id=execution[0]) }}" class="btn">View Details</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No execution history available.</p>
+    {% endif %}
+</div>
+{% endblock %}

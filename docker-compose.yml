@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  script-runner:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - SECRET_KEY=your-production-secret-key-here
+      - FLASK_DEBUG=False
+      - DATABASE_PATH=/app/data/script_runner.db
+      - ADMIN_PASSWORD=your-secure-admin-password
+    volumes:
+      - script_data:/app/data
+      - ./temp_scripts:/app/temp_scripts
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Optional: Add nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./ssl:/etc/nginx/ssl
+    depends_on:
+      - script-runner
+    restart: unless-stopped
+
+volumes:
+  script_data:

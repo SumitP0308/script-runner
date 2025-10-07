@@ -1,0 +1,22 @@
+name: script-runner
+services:
+- name: web
+  source_dir: /
+  github:
+    repo: your-username/script-runner
+    branch: main
+  run_command: gunicorn app_production:app --bind 0.0.0.0:$PORT --workers 4
+  environment_slug: python
+  instance_count: 1
+  instance_size_slug: basic-xxs
+  envs:
+  - key: SECRET_KEY
+    value: your-secret-key-here
+    type: SECRET
+  - key: ADMIN_PASSWORD
+    value: your-admin-password
+    type: SECRET
+  - key: FLASK_DEBUG
+    value: "False"
+  - key: DATABASE_PATH
+    value: "/app/data/script_runner.db"

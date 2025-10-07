@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Execution Nodes - Script Runner{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2>Execution Nodes</h2>
+        <a href="{{ url_for('add_node') }}" class="btn btn-success">Add New Node</a>
+    </div>
+    
+    {% if nodes %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Created At</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for node in nodes %}
+            <tr>
+                <td>{{ node[1] }}</td>
+                <td>{{ node[2] or 'No description' }}</td>
+                <td>{{ node[3].upper() }}</td>
+                <td>
+                    <span class="status-badge {% if node[4] == 'active' %}status-completed{% else %}status-failed{% endif %}">
+                        {{ node[4].upper() }}
+                    </span>
+                </td>
+                <td>{{ node[5] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No execution nodes configured. <a href="{{ url_for('add_node') }}">Add your first node</a></p>
+    {% endif %}
+</div>
+{% endblock %}

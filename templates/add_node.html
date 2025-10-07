@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Add Execution Node - Script Runner{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Add New Execution Node</h2>
+    
+    <form method="POST">
+        <div class="form-group">
+            <label for="name">Node Name</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3"></textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="node_type">Node Type</label>
+            <select id="node_type" name="node_type" required>
+                <option value="">Select node type</option>
+                <option value="local">Local (Current Machine)</option>
+                <option value="remote">Remote Server</option>
+                <option value="docker">Docker Container</option>
+                <option value="kubernetes">Kubernetes Pod</option>
+            </select>
+        </div>
+        
+        <div style="text-align: right;">
+            <a href="{{ url_for('nodes') }}" class="btn" style="background-color: #6c757d;">Cancel</a>
+            <button type="submit" class="btn btn-success">Add Node</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Node Types</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+        <div style="padding: 1rem; border: 1px solid #ddd; border-radius: 8px;">
+            <h4>Local</h4>
+            <p>Executes scripts on the current machine where the application is running.</p>
+        </div>
+        <div style="padding: 1rem; border: 1px solid #ddd; border-radius: 8px;">
+            <h4>Remote Server</h4>
+            <p>Future feature: Execute scripts on remote servers via SSH or WinRM.</p>
+        </div>
+        <div style="padding: 1rem; border: 1px solid #ddd; border-radius: 8px;">
+            <h4>Docker Container</h4>
+            <p>Future feature: Execute scripts inside Docker containers.</p>
+        </div>
+        <div style="padding: 1rem; border: 1px solid #ddd; border-radius: 8px;">
+            <h4>Kubernetes Pod</h4>
+            <p>Future feature: Execute scripts in Kubernetes pods.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

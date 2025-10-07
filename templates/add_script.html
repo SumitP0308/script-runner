@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Add Script - Script Runner{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Add New Script</h2>
+    
+    <form method="POST">
+        <div class="form-group">
+            <label for="name">Script Name</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3"></textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="script_type">Script Type</label>
+            <select id="script_type" name="script_type" required>
+                <option value="">Select script type</option>
+                <option value="python">Python</option>
+                <option value="powershell">PowerShell</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="script_content">Script Content</label>
+            <textarea id="script_content" name="script_content" rows="15" required style="font-family: 'Courier New', monospace;"></textarea>
+        </div>
+        
+        <div style="text-align: right;">
+            <a href="{{ url_for('scripts') }}" class="btn" style="background-color: #6c757d;">Cancel</a>
+            <button type="submit" class="btn btn-success">Save Script</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Script Examples</h3>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <div>
+            <h4>Python Example</h4>
+            <div class="code-block">import datetime
+import sys
+
+print("Hello from Python!")
+print(f"Current time: {datetime.datetime.now()}")
+print(f"Python version: {sys.version}")
+
+# Example with user input
+name = input("Enter your name: ") if len(sys.argv) == 1 else sys.argv[1]
+print(f"Hello, {name}!")
+            </div>
+        </div>
+        
+        <div>
+            <h4>PowerShell Example</h4>
+            <div class="code-block">Write-Host "Hello from PowerShell!"
+Write-Host "Current time: $(Get-Date)"
+Write-Host "PowerShell version: $($PSVersionTable.PSVersion)"
+
+# Example with parameters
+param(
+    [string]$Name = "World"
+)
+
+Write-Host "Hello, $Name!"
+
+# Get system information
+Get-ComputerInfo | Select-Object WindowsProductName, TotalPhysicalMemory
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

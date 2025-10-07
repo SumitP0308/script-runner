@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Script Runner{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Dashboard</h2>
+    <p>Welcome to the Script Runner application. Execute PowerShell and Python scripts with ease.</p>
+</div>
+
+<div class="card">
+    <h3>Available Scripts</h3>
+    {% if scripts %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Type</th>
+                <th>Created By</th>
+                <th>Created At</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for script in scripts %}
+            <tr>
+                <td>{{ script[1] }}</td>
+                <td>{{ script[2] or 'No description' }}</td>
+                <td>
+                    <span class="status-badge {% if script[3] == 'python' %}python-script{% else %}powershell-script{% endif %}">
+                        {{ script[3].upper() }}
+                    </span>
+                </td>
+                <td>{{ script[4] }}</td>
+                <td>{{ script[5] }}</td>
+                <td>
+                    <a href="{{ url_for('execute_script', script_id=script[0]) }}" class="btn btn-success">Execute</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No scripts available. {% if session.role == 'admin' %}<a href="{{ url_for('add_script') }}">Add a script</a>{% else %}Contact an administrator to add scripts.{% endif %}</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>Recent Executions</h3>
+    {% if recent_executions %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Script</th>
+                <th>Status</th>
+                <th>Started At</th>
+                <th>Completed At</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for execution in recent_executions %}
+            <tr>
+                <td>{{ execution[1] }}</td>
+                <td>
+                    <span class="status-badge status-{{ execution[2] }}">{{ execution[2] }}</span>
+                </td>
+                <td>{{ execution[3] }}</td>
+                <td>{{ execution[4] or 'Running' }}</td>
+                <td>
+                    <a href="{{ url_for('execution_details', execution_id=execution[0]) }}" class="btn">View Details</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No recent executions.</p>
+    {% endif %}
+</div>
+{% endblock %}

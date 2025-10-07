@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Execute Script - Script Runner{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Execute Script: {{ script[1] }}</h2>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+        <div>
+            <h3>Script Details</h3>
+            <p><strong>Name:</strong> {{ script[1] }}</p>
+            <p><strong>Description:</strong> {{ script[2] or 'No description' }}</p>
+            <p><strong>Type:</strong> 
+                <span class="status-badge {% if script[3] == 'python' %}python-script{% else %}powershell-script{% endif %}">
+                    {{ script[3].upper() }}
+                </span>
+            </p>
+        </div>
+        
+        <div>
+            <h3>Execution Settings</h3>
+            <form id="executeForm">
+                <input type="hidden" name="script_id" value="{{ script[0] }}">
+                
+                <div class="form-group">
+                    <label for="node_id">Execution Node</label>
+                    <select id="node_id" name="node_id" required>
+                        {% for node in nodes %}
+                        <option value="{{ node[0] }}">{{ node[1] }} ({{ node[3] }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-success" style="width: 100%;">Execute Script</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Script Content</h3>
+    <div class="code-block">{{ script[4] }}</div>
+</div>
+
+<div class="card" id="executionResults" style="display: none;">
+    <h3>Execution Results</h3>
+    
+    <div id="executionStatus" class="loading">
+        <div class="spinner"></div>
+        <p>Executing script...</p>
+    </div>
+    
+    <div id="executionOutput" style="display: none;">
+        <h4>Output</h4>
+        <div id="outputContent" class="code-block"></div>
+    </div>
+    
+    <div id="executionError" style="display: none;">
+        <h4>Error Output</h4>
+        <div id="errorContent" class="code-block" style="background-color: #f8d7da; color: #721c24;"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('executeForm').onsubmit = function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    // Show execution results section
+    document.getElementById('executionResults').style.display = 'block';
+    document.getElementById('executionStatus').style.display = 'block';
+    document.getElementById('executionOutput').style.display = 'none';
+    document.getElementById('executionError').style.display = 'none';
+    
+    // Start execution
+    fetch('/run_script', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.execution_id) {
+            // Poll for results
+            pollExecutionStatus(data.execution_id);
+        } else if (data.error) {
+            showError(data.error);
+        }
+    })
+    .catch(error => {
+        showError('Failed to start script execution: ' + error);
+    });
+};
+
+function pollExecutionStatus(executionId) {
+    fetch('/execution_status/' + executionId)
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'running') {
+            // Continue polling
+            setTimeout(() => pollExecutionStatus(executionId), 1000);
+        } else {
+            // Execution completed
+            showResults(data);
+        }
+    })
+    .catch(error => {
+        showError('Failed to get execution status: ' + error);
+    });
+}
+
+function showResults(data) {
+    document.getElementById('executionStatus').style.display = 'none';
+    
+    if (data.output) {
+        document.getElementById('outputContent').textContent = data.output;
+        document.getElementById('executionOutput').style.display = 'block';
+    }
+    
+    if (data.error_output) {
+        document.getElementById('errorContent').textContent = data.error_output;
+        document.getElementById('executionError').style.display = 'block';
+    }
+    
+    if (!data.output && !data.error_output) {
+        document.getElementById('outputContent').textContent = 'Script executed successfully with no output.';
+        document.getElementById('executionOutput').style.display = 'block';
+    }
+}
+
+function showError(message) {
+    document.getElementById('executionStatus').style.display = 'none';
+    document.getElementById('errorContent').textContent = message;
+    document.getElementById('executionError').style.display = 'block';
+}
+</script>
+{% endblock %}

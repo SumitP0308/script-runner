@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Script - Script Runner{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Edit Script</h2>
+    
+    <form method="POST">
+        <div class="form-group">
+            <label for="name">Script Name</label>
+            <input type="text" id="name" name="name" value="{{ script[1] }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3">{{ script[2] or '' }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="script_type">Script Type</label>
+            <select id="script_type" name="script_type" required>
+                <option value="python" {% if script[3] == 'python' %}selected{% endif %}>Python</option>
+                <option value="powershell" {% if script[3] == 'powershell' %}selected{% endif %}>PowerShell</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="script_content">Script Content</label>
+            <textarea id="script_content" name="script_content" rows="15" required style="font-family: 'Courier New', monospace;">{{ script[4] }}</textarea>
+        </div>
+        
+        <div style="text-align: right;">
+            <a href="{{ url_for('scripts') }}" class="btn" style="background-color: #6c757d;">Cancel</a>
+            <button type="submit" class="btn btn-success">Update Script</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
